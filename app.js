@@ -8,6 +8,8 @@ const logger = require("./services/logger.service");
 
 const app = express();
 
+const smartApiService = require("./services/smartapi.service");
+
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
@@ -30,14 +32,15 @@ app.post("/webhook", (req, res) => {
     });
 
 });
+app.listen(config.app.port, async () => {
 
-app.listen(config.app.port, () => {
+    logger.info("===================================");
+    logger.info("Production Trading Bot Started");
+    logger.info({ env: config.app.env }, "Environment");
+    logger.info({ port: config.app.port }, "Listening");
+    logger.info("===================================");
 
-logger.info("===================================");
-logger.info("Production Trading Bot Started");
-logger.info({ env: config.app.env }, "Environment");
-logger.info({ port: config.app.port }, "Listening");
-logger.info("===================================");
+    await smartApiService.login();
 
 });
 
@@ -50,3 +53,4 @@ process.on("unhandledRejection", (reason) => {
   logger.fatal(reason, "Unhandled Promise Rejection");
   process.exit(1);
 });
+
